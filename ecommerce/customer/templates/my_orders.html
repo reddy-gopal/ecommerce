@@ -107,7 +107,6 @@
 
     {% for order in orders %}
     <div class="order-card">
-        <!-- Order Header -->
         <div class="order-header">
             <div><strong>Order Placed:</strong> {{ order.created_at|date:"M d, Y" }}</div>
             <div><strong>Total:</strong> ₹{{ order.total_amount }}</div>

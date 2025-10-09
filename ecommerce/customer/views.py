@@ -23,10 +23,31 @@ def not_authorized(request):
     return render(request , "not_authorized.html")
 
 
-@allowed_roles(["Customer" , "Admin"])
+from django.core.paginator import Paginator
+from django.core.cache import cache
+
+@allowed_roles(["Customer", "Admin"])
 def list_products(request):
-    products = Product.objects.all()
-    return render(request, 'products.html', {'products': products})
+    cache_key = 'products_list'
+    data  = cache.get(cache_key)
+
+    if not data:
+        print("Fetching from DB")
+        products = Product.objects.all().order_by('-id')
+        data = list(products)
+        cache.set(cache_key , data , timeout=60*5)
+
+    print("Fetching from Cache")
+
+
+    paginator = Paginator(data, 6)
+    page_number = request.GET.get('page') 
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'products.html', {
+        'products': page_obj, 
+        'page_obj': page_obj  
+    })
 
 
 from django.contrib.auth import authenticate, login, logout
@@ -140,7 +161,6 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 @login_required
 @allowed_roles(["Customer"])
 def place_order_view(request):
-    """Displays the place order page with cart items"""
     cart = Cart.objects.get(user=request.user)
     return render(request, 'place_order.html', {
         "cart": cart,
@@ -150,7 +170,6 @@ def place_order_view(request):
 
 @login_required
 @allowed_roles(["Customer"])
-@csrf_exempt 
 def order_product(request):
    
     if request.method != "POST":
@@ -198,7 +217,7 @@ def order_product(request):
 @login_required
 def order_success_page(request, order_id):
 
-    order = Order.objects.get(id=order_id, user=request.user)
+    order = Order.objects.get(id= order_id, user=request.user)
     order.status = "Paid"
     order.save()
 

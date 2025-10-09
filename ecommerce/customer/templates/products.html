@@ -83,48 +83,81 @@
     <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
     <a href="{% url 'my_orders' %}" class="btn btn-primary">My Orders</a>
     <div class="row g-4">
-        {% for product in products %}
-        <div class="col-lg-4 col-md-6 col-sm-12">
-            <div class="product-card h-100">
+    {% for product in products %}
+    <div class="col-lg-4 col-md-6 col-sm-12">
+        <div class="product-card h-100">
 
-                <!-- Carousel -->
-                <div id="productCarousel{{ forloop.counter }}" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">
-                    <div class="carousel-inner">
-                        {% for image in product.images.all %}
-                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                            <img src="{{ image.image.url }}" alt="Product Image">
-                        </div>
-                        {% endfor %}
+            <!-- Carousel -->
+            <div id="productCarousel{{ forloop.counter }}" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">
+                <div class="carousel-inner">
+                    {% for image in product.images.all %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ image.image.url }}" alt="Product Image">
                     </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel{{ forloop.counter }}" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon"></span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel{{ forloop.counter }}" data-bs-slide="next">
-                        <span class="carousel-control-next-icon"></span>
-                    </button>
+                    {% endfor %}
                 </div>
-
-                <!-- Product Info -->
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">{{ product.title }}</div>
-                        <div class="product-description">{{ product.description }}</div>
-                    </div>
-                    <div class="product-footer">
-                        <div>
-                            <div class="product-price">₹{{ product.price }}</div>
-                            <div class="stock">Stock: {{ product.stock }}</div>
-                        </div>
-                        <div>
-                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-sm btn-primary">Add to Cart</a>
-                        </div>
-                    </div>
-                </div>
-
+                <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel{{ forloop.counter }}" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#productCarousel{{ forloop.counter }}" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
             </div>
+
+            <!-- Product Info -->
+            <div class="product-info">
+                <div>
+                    <div class="product-title">{{ product.title }}</div>
+                    <div class="product-description">{{ product.description }}</div>
+                </div>
+                <div class="product-footer">
+                    <div>
+                        <div class="product-price">₹{{ product.price }}</div>
+                        <div class="stock">Stock: {{ product.stock }}</div>
+                    </div>
+                    <div>
+                        <a href="{% url 'add_to_cart' product.id %}" class="btn btn-sm btn-primary">Add to Cart</a>
+                    </div>
+                </div>
+            </div>
+
         </div>
-        {% endfor %}
     </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination Controls -->
+<nav aria-label="Product pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+            {% if products.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% else %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if products.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ products.next_page_number }}">Next</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+    </ul>
+</nav>
+
+
+
+
 </div>
 
 <!-- Bootstrap JS -->

@@ -7,7 +7,12 @@ admin.site.register(Session)
 
 admin.site.register(OrderItem)
 admin.site.register(Order)
-admin.site.register(Product)
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ('title', 'description', 'price', 'stock')  
+    list_filter = ('price',)  
+    search_fields = ('title',)  
+
 admin.site.register(ProductImage)
 admin.site.register(Cart)
 admin.site.register(CartItem)

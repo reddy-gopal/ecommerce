@@ -1,11 +1,11 @@
 from django.urls import path
-from .views import list_products, login_view, register_view, logout_view, dashboard_view, not_authorized, add_to_cart, my_orders , cart_view , view_product
+from .views import list_products, register_view, logout_view, dashboard_view, not_authorized, add_to_cart, my_orders , cart_view , view_product
 from vendor.views import create_product , user_products, edit_product
 from superuser.views import total_products, vendor_products
 from . import views
 urlpatterns = [
     path('dash/', dashboard_view, name= 'dashboard'),
-    path('products/', list_products , name= 'products'),
+    path('products/', list_products, name= 'products'),
     path('register/', register_view, name='register'),
     path('logout/', logout_view, name='logout'),
     path('product/create/', create_product , name = 'create_product'),
